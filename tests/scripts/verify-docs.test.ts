@@ -20,7 +20,7 @@ beforeEach(async () => {
   git('init', '-q');
   await mkdir(join(root, 'docs'));
   await Promise.all(
-    ['AGENTS.md', 'README.md', 'README.en.md'].map((file) =>
+    ['AGENTS.md', 'README.md', 'README.ko.md'].map((file) =>
       writeFile(join(root, file), '# Guide\n')
     )
   );
