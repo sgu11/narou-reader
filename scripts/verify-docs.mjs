@@ -6,7 +6,7 @@ import markdown from 'prettier/plugins/markdown';
 const documents = [
   'AGENTS.md',
   'README.md',
-  'README.ko.md',
+  'README.en.md',
   'docs/architecture.md',
   'docs/reader-rendering.md',
   'docs/runtime-operations.md',

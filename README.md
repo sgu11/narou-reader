@@ -1,137 +1,146 @@
-[English](README.md) · [한국어](README.ko.md)
+[한국어](README.md) · [English](README.en.md)
 
 ![Narou Reader](docs/images/hero-banner.png)
 
-# Narou Reader
+# 나로우 리더
 
-Narou Reader is a self-hosted Japanese web novel reader and Korean translation
-workbench for Syosetu, Nocturne, Kakuyomu, and AlphaPolis. Share a household
-bookshelf, follow each story in Japanese or Korean, and keep the editions you
-want to read offline.
+나로우 리더는 소설가가 되자, 녹턴, 카쿠요무, 알파폴리스의 일본어 웹소설을
+읽고 한국어로 번역하는 자체 호스팅 앱입니다. 가족과 서재를 공유하고 일본어
+원문과 한국어 번역을 읽으며, 원하는 판본을 기기에 저장해 오프라인에서도 이어 읽을 수 있습니다.
 
-- **Multi-source collection** — Browse rankings and fetch work details, episode lists, and source text from four sites.
-- **Family bookshelf** — Share subscriptions and translations while keeping reading progress and continue-reading separate by profile.
-- **Structured JA → KO translation** — Carry story recaps across episodes and supply confirmed names, readings, and speech-register notes in each chunk's `<active_reference>`.
-- **Line-level quality checks** — Re-run deterministic lint without a model call, repair individual lines, or request a semantic audit and apply selected suggestions.
-- **Cozy DOM reader** — Switch among JA, KO, and bilingual views, with self-hosted MaruBuri and author emphasis dots.
-- **Offline-first PWA** — Download selected editions. A service worker serves saved content, and IndexedDB keeps the local catalog and pending reading progress.
+- **여러 사이트에서 수집** — 네 사이트의 랭킹을 둘러보고 작품 정보, 회차 목록, 원문을 가져옵니다.
+- **가족 공용 서재** — 구독과 번역은 가족이 공유하고, 읽기 진행도와 이어 읽기는 프로필별로 저장합니다.
+- **구조화된 JA → KO 번역** — 줄거리 요약을 다음 회차로 이어가고, 각 청크의 `<active_reference>`에 확정 표기와 독음, 말투 메모를 넣습니다.
+- **줄 단위 품질 검사** — 모델 호출 없이 규칙 기반 검사를 다시 실행하고, 개별 줄을 교정하거나 AI 의미 검수를 요청해 선택한 제안을 반영합니다.
+- **Cozy DOM 리더** — JA, KO, JA·KO 대조 보기를 전환합니다. 자체 호스팅한 마루부리 글꼴과 작가의 강조점을 지원합니다.
+- **오프라인 우선 PWA** — 선택한 판본을 다운로드합니다. 서비스 워커가 저장한 콘텐츠를 열고 IndexedDB가 기기 내 목록과 동기화 대기 중인 읽기 위치를 보관합니다.
 
-## Visual Showcase
+## 화면 소개
 
-### Bilingual reader
+### JA·KO 대조 리더
 
-![Cozy reader aligning Japanese and Korean paragraphs, with emphasis dots over 계절](docs/images/showcase-reader-bilingual.png)
+![일본어와 한국어 문단을 짝지어 보여 주고 계절 위에 강조점을 표시한 Cozy 리더](docs/images/showcase-reader-bilingual.png)
 
-_Follow each Japanese paragraph with its Korean translation. The emphasis dots over 계절 preserve the author's emphasis._
+_일본어 문단 바로 아래에서 한국어 번역을 읽습니다. ‘계절’ 위의 점은 작가의 강조를 살립니다._
 
-### Shared bookshelf
+### 가족 공용 서재
 
-![Sepia bookshelf with the current profile’s continue-reading card and shared novel list](docs/images/showcase-library.png)
+![세피아 테마의 공용 서재와 현재 프로필의 이어서 읽기 카드](docs/images/showcase-library.png)
 
-_The household shares the shelf. Continue reading returns the active profile to its own saved episode and position._
+_가족이 서재를 공유합니다. 이어서 읽기를 누르면 현재 프로필에 저장된 회차와 위치로 돌아갑니다._
 
-### Translation workbench
+### 번역 작업실
 
-![Glossary with confirmed character names, furigana, speech-register notes, and a novel translation note](docs/images/showcase-workbench.png)
+![확정 인명, 후리가나, 말투 메모와 작품 번역 메모가 있는 글로서리](docs/images/showcase-workbench.png)
 
-_Edit readings and speech-register notes, record novel-specific exceptions, and preview how a confirmed spelling change affects existing translations._
+_독음과 말투 메모를 편집하고 작품별 예외를 적습니다. 확정 표기 변경이 기존 번역에 어떻게 반영되는지 미리 볼 수 있습니다._
 
-## System Architecture
+## 시스템 아키텍처
 
 ```mermaid
 flowchart LR
-    sources["Syosetu · Nocturne<br/>Kakuyomu · AlphaPolis"] --> app["Next.js App Router<br/>Modular monolith"]
+    sources["소설가가 되자 · 녹턴<br/>카쿠요무 · 알파폴리스"] --> app["Next.js App Router<br/>모듈러 모놀리스"]
     app <--> postgres[("PostgreSQL")]
     app <--> redis[("Redis")]
-    postgres <--> workers["Worker replicas"]
+    postgres <--> workers["워커 복제본"]
     redis --> workers
     workers <--> llms["OpenCode Go · DeepSeek<br/>OpenRouter"]
-    app --> reader["Online Cozy DOM reader"]
-    reader <--> offline["Offline · Service worker and IndexedDB"]
+    app --> reader["온라인 Cozy DOM 리더"]
+    reader <--> offline["오프라인 · 서비스 워커와 IndexedDB"]
 ```
 
-PostgreSQL owns editions and durable jobs. Redis wakes workers, which claim jobs under leases and publish new editions back to the app. The offline reader serves the snapshots each profile explicitly downloads.
+PostgreSQL이 판본과 작업 상태를 보관합니다. Redis의 신호를 받은 워커는
+리스로 작업을 획득하고 새 판본을 발행합니다. 오프라인 리더는 각 프로필이
+직접 내려받은 스냅샷을 엽니다.
 
-## Translation & Quality Pipeline
+## 번역 및 품질 관리 흐름
 
 ```mermaid
 flowchart TD
-    source["Raw HTML<br/>#60;ruby#62; readings and emphasis dots"] --> context["Indexed lines #91;1#93;…#91;N#93;<br/>Story recap and #60;active_reference#62;"]
+    source["원문 HTML<br/>#60;ruby#62; 독음과 강조점"] --> context["줄 번호 #91;1#93;…#91;N#93;<br/>줄거리 요약과 #60;active_reference#62;"]
     context --> model["Worker LLM"]
-    model --> decode["Decode and clean up<br/>Punctuation · Brackets"]
-    decode --> lint["Deterministic lint<br/>Layout · Residue<br/>Punctuation · Glossary"]
-    lint -->|Publishable| editions["Canonical edition and archived revisions"]
-    lint -->|Repairable| repair["Surgical line repair"]
-    repair -->|Recheck| lint
-    repair -->|If needed| reviewer["Reviewer escalation"]
-    reviewer -->|Recheck| lint
-    editions --> audit["Reader · On-demand semantic audit"]
-    audit --> apply["One-click apply for a selected line repair"]
+    model --> decode["디코딩 및 정리<br/>문장부호 · 괄호"]
+    decode --> lint["규칙 기반 검사<br/>줄 배치 · 일본어 잔류<br/>문장부호 · 글로서리"]
+    lint -->|발행 가능| editions["대표 판본과 이전 판본 보관"]
+    lint -->|교정 가능| repair["문제가 있는 줄만 교정"]
+    repair -->|다시 검사| lint
+    repair -->|필요시| reviewer["Reviewer 추가 검토"]
+    reviewer -->|다시 검사| lint
+    editions --> audit["리더 · 요청 시 AI 의미 검수"]
+    audit --> apply["선택한 줄 교정을 한 번에 반영"]
     apply --> editions
 ```
 
-Repairs verify the source and edition before publishing. Previous editions remain available in the archive.
+교정 결과를 발행하기 전에 원문과 대상 판본을 재확인합니다. 이전 판본은 보관함에서 계속 읽을 수 있습니다.
 
-## Repository Layout & Tech Stack
+## 저장소 구조 및 기술 스택
 
-| Path                                         | Responsibility                                           | Stack                                        |
-| -------------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
-| `src/app`, `src/components`                  | Pages, HTTP routes, and UI                               | Next.js 16 App Router, React, Tailwind CSS 4 |
-| `src/modules/<module>/domain`, `application` | Domain rules, use cases, and workflows                   | TypeScript                                   |
-| `src/modules/<module>/infra`, `api`          | Source adapters, persistence, providers, and API schemas | Cheerio, Drizzle ORM, Zod                    |
-| `scripts/worker.ts`                          | Background jobs and ordered translation sessions         | Node.js, PostgreSQL, Redis                   |
-| `tests`                                      | Unit, database, and browser verification                 | Vitest, Playwright                           |
+| 경로                                         | 역할                                         | 기술                                         |
+| -------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
+| `src/app`, `src/components`                  | 페이지, HTTP 라우트, UI                      | Next.js 16 App Router, React, Tailwind CSS 4 |
+| `src/modules/<module>/domain`, `application` | 도메인 규칙, 유스케이스, 작업 흐름           | TypeScript                                   |
+| `src/modules/<module>/infra`, `api`          | 원문 어댑터, 저장소, 번역 제공자, API 스키마 | Cheerio, Drizzle ORM, Zod                    |
+| `scripts/worker.ts`                          | 백그라운드 작업과 순차 번역 세션             | Node.js, PostgreSQL, Redis                   |
+| `tests`                                      | 단위, 데이터베이스, 브라우저 검증            | Vitest, Playwright                           |
 
-## Quick Start
+## 빠른 시작
 
-### Local development
+### 로컬 개발
 
-Install Node.js 22 and the pnpm version pinned in `package.json`. Start
-PostgreSQL and Redis, then copy the sample environment file.
+Node.js 22와 `package.json`에 지정된 pnpm 버전을 설치합니다.
+PostgreSQL과 Redis를 실행하고 환경 설정 예시를 복사합니다.
 
 ```bash
 cp .env.example .env
 pnpm install --frozen-lockfile
 ```
 
-Set the database and Redis URLs and configure a translation provider in `.env`. Then run the migrations and start the app.
+`.env`에 데이터베이스와 Redis URL, 번역 제공자를 설정합니다.
+마이그레이션을 실행한 뒤 앱을 시작합니다.
 
 ```bash
 pnpm db:migrate
 pnpm dev
 ```
 
-Open <http://localhost:3000> and start the worker in a separate terminal.
+<http://localhost:3000>을 열고 별도 터미널에서 워커를 시작합니다.
 
 ```bash
 pnpm worker
 ```
 
-### Supported LLM providers
+### 지원 LLM 제공자
 
-| Provider    | `TRANSLATION_PROVIDER` | Required settings    |
+| 제공자      | `TRANSLATION_PROVIDER` | 필수 설정            |
 | ----------- | ---------------------- | -------------------- |
 | OpenCode Go | `opencode-go`          | `OPENCODE_API_KEY`   |
 | DeepSeek    | `deepseek-native`      | `DEEPSEEK_API_KEY`   |
 | OpenRouter  | `openrouter`           | `OPENROUTER_API_KEY` |
 
-Use the same provider settings for the app and workers. Set `TRANSLATION_DEFAULT_MODEL` to override the provider default. Use Translation settings to assign Worker, Reviewer, and System models and edit instance-wide guidelines.
+앱과 워커에 같은 제공자 설정을 사용합니다. `TRANSLATION_DEFAULT_MODEL`로
+제공자의 기본 모델을 바꿀 수 있습니다. 번역 설정에서는 Worker, Reviewer,
+System 모델과 인스턴스 공통 지침을 관리합니다.
 
-### Self-hosted Docker Compose
+### Docker Compose 자체 호스팅
 
-Compose runs the app, worker replicas, PostgreSQL, and Redis. Configure `.env.production`, protect access at ingress, and check `/api/ready` before starting workers. The [runtime operations guide](docs/runtime-operations.md) covers deployment, health checks, and rollback.
+Compose로 앱, 워커 복제본, PostgreSQL, Redis를 실행합니다.
+`.env.production`을 설정하고 서비스 진입점의 접근을 제어한 뒤,
+`/api/ready`를 확인하고 워커를 시작합니다.
+배포, 상태 확인, 롤백 절차는 [운영 가이드](docs/runtime-operations.md)를 참고하세요.
 
-## Documentation
+## 문서
 
-- [Architecture](docs/architecture.md) — Module boundaries, profile state, offline storage, and job leases
-- [Reader rendering](docs/reader-rendering.md) — Cozy layout, fonts, and emphasis rendering
-- [Translation contracts](docs/translation-prompts.md) — Prompts, context, output, and validation
-- [Translation workbench](docs/translation-workbench.md) — Batch work, glossary, quality checks, and repairs
-- [Runtime operations](docs/runtime-operations.md) — Deployment, migrations, and test isolation
+- [아키텍처](docs/architecture.md) — 모듈 경계, 프로필 상태, 오프라인 저장, 작업 리스
+- [리더 렌더링](docs/reader-rendering.md) — Cozy 레이아웃, 글꼴, 강조점 표시
+- [번역 계약](docs/translation-prompts.md) — 프롬프트, 번역 문맥, 출력, 검증
+- [번역 작업실](docs/translation-workbench.md) — 일괄 작업, 글로서리, 품질 검사, 교정
+- [운영 가이드](docs/runtime-operations.md) — 배포, 마이그레이션, 테스트 환경 격리
 
-### Verification
+### 검증
 
-Use an isolated `TEST_DATABASE_URL` for database tests and a separate seeded browser database. See the [verification setup](docs/runtime-operations.md#verification-and-isolation).
+DB 테스트에는 격리된 `TEST_DATABASE_URL`을 사용하고 브라우저 테스트에는
+테스트 데이터를 넣은 별도 DB를 사용합니다.
+자세한 설정은 [검증 환경 준비](docs/runtime-operations.md#verification-and-isolation)를 참고하세요.
 
 ```bash
 pnpm check
@@ -140,8 +149,10 @@ pnpm test:db
 pnpm test:browser
 ```
 
-## License & Visual Assets
+## 라이선스 및 이미지
 
-The code is [MIT-licensed](LICENSE). Bundled fonts under `public/fonts/` keep their respective licenses, including [MaruBuri OFL.txt](public/fonts/maruburi/OFL.txt) and [Pretendard JP LICENSE.txt](public/fonts/pretendard-jp/LICENSE.txt).
+코드는 [MIT 라이선스](LICENSE)를 따릅니다. `public/fonts/`에 포함된
+글꼴은 [마루부리 OFL.txt](public/fonts/maruburi/OFL.txt)와
+[Pretendard JP LICENSE.txt](public/fonts/pretendard-jp/LICENSE.txt) 등 각각의 라이선스를 따릅니다.
 
-The hero excerpt and all showcase screenshots use entirely synthetic demo text.
+배너의 소설 문장과 모든 화면 예시는 데모를 위해 새로 만든 텍스트만 사용합니다.
