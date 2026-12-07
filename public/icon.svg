@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#f1e2c7"/>
+  <rect x="24" y="24" width="464" height="464" rx="80" fill="none" stroke="#cabb9f" stroke-width="12"/>
+  <text x="256" y="335" font-size="260" text-anchor="middle" font-family="serif" fill="#352e23" font-weight="600">小</text>
+</svg>

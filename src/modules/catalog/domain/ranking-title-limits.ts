@@ -1,0 +1,2 @@
+export const MAX_RANKING_TITLES_PER_REQUEST = 50;
+export const MAX_RANKING_TITLE_LENGTH = 200;

@@ -1,0 +1,27 @@
+packages: []
+overrides:
+  '@webreel/core>sharp': 0.35.5
+  sharp: '^0.35.5'
+  'undici@>=6 <7': 6.29.1
+  'undici@>=7 <8': 7.30.1
+  'undici@>=8 <9': 8.12.2
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  sharp: false
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@types/node@26.4.1'
+  - lucide-react@1.39.0
+  - '@next/env@16.4.5'
+  - '@next/swc-darwin-arm64@16.4.5'
+  - '@next/swc-darwin-x64@16.4.5'
+  - '@next/swc-linux-arm64-gnu@16.4.5'
+  - '@next/swc-linux-arm64-musl@16.4.5'
+  - '@next/swc-linux-x64-gnu@16.4.5'
+  - '@next/swc-linux-x64-musl@16.4.5'
+  - '@next/swc-win32-arm64-msvc@16.4.5'
+  - '@next/swc-win32-x64-msvc@16.4.5'
+  - next@16.4.5
+  - '@next/eslint-plugin-next@16.4.5'
+  - eslint-config-next@16.4.5

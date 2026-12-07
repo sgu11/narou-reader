@@ -1,0 +1,26 @@
+# Generated from local-skills/templates/lefthook.yml — shared lefthook scaffold.
+# Install: npx lefthook install  (or pnpm dlx lefthook install)
+# Requires lefthook as devDependency or global install.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier check (staged)
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,scss,md,yml,yaml}'
+      run: npx prettier --check {staged_files}
+      stage_fixed: false
+
+    - name: eslint (staged)
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs}'
+      run: npx eslint {staged_files}
+      stage_fixed: false
+
+    - name: whitespace guard
+      run: git diff --cached --check
+
+pre-push:
+  jobs:
+    - name: lint
+      run: pnpm run lint
+    - name: typecheck
+      run: pnpm run typecheck

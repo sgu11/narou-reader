@@ -1,0 +1,30 @@
+{
+  "name": "Shosetu Reader",
+  "short_name": "Shosetu",
+  "description": "Japanese web novel reader with Korean translation.",
+  "start_url": "/library",
+  "shortcuts": [{ "name": "오프라인 서재", "url": "/offline" }],
+  "display": "standalone",
+  "background_color": "#f1e2c7",
+  "theme_color": "#f1e2c7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

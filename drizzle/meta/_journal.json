@@ -1,0 +1,384 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1775802426600,
+      "tag": "0000_useful_centennial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1775806981984,
+      "tag": "0001_orange_blizzard",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1775809036765,
+      "tag": "0002_flaky_iceman",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1775815849904,
+      "tag": "0003_supreme_hydra",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1775868417250,
+      "tag": "0004_tiresome_jigsaw",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1775872984655,
+      "tag": "0005_youthful_mockingbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1775959200000,
+      "tag": "0006_universal_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1775959500000,
+      "tag": "0007_align_defaults",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1775960000000,
+      "tag": "0008_novel_glossaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1775960500000,
+      "tag": "0009_drop_novel_translation_prompts",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1776000000000,
+      "tag": "0010_durable_job_runtime",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1776000500000,
+      "tag": "0011_translation_timing",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1776100000000,
+      "tag": "0012_v3_groundwork",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1776100500000,
+      "tag": "0013_v3_glossary_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1776101000000,
+      "tag": "0014_v3_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1776200000000,
+      "tag": "0015_v3_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1776300000000,
+      "tag": "0016_glossary_generation_cost",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1776400000000,
+      "tag": "0017_episode_preface_afterword",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1776135600000,
+      "tag": "0018_v4_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1776500000000,
+      "tag": "0019_v4_new_episodes_and_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1777000000000,
+      "tag": "0020_reading_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1777100000000,
+      "tag": "0021_favorite_models",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1777200000000,
+      "tag": "0022_glossary_refresh_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1777300000000,
+      "tag": "0023_translations_lang_status_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1777400000000,
+      "tag": "0024_source_enum_rename_adult_flag",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1777500000000,
+      "tag": "0025_source_composite_unique_concurrent",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1777600000000,
+      "tag": "0026_translations_ko_partial_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1777700000000,
+      "tag": "0027_translation_settings_workload_overrides",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1777800000000,
+      "tag": "0028_translation_settings_default_model_deepseek",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1777900000000,
+      "tag": "0029_novels_cover_image_url",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1778000000000,
+      "tag": "0030_translation_settings_default_model_gemini",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1778100000000,
+      "tag": "0031_subscriptions_auto_translate",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1778200000000,
+      "tag": "0032_translations_backfill_canonical",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1778300000000,
+      "tag": "0033_episodes_orphaned_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1783000000000,
+      "tag": "0034_deepseek_primary_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1783070000000,
+      "tag": "0035_translation_quality_repair",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1783070100000,
+      "tag": "0036_translation_context_pack_used",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1783070200000,
+      "tag": "0037_ranking_rank_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1783070300000,
+      "tag": "0038_novels_update_schedule_text",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1785418200000,
+      "tag": "0039_execution_leases",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1785418300000,
+      "tag": "0040_general_review_fixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1785418400000,
+      "tag": "0041_episode_fetch_leases",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1785418500000,
+      "tag": "0042_translation_session_glossary_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1785500000000,
+      "tag": "0043_translation_provider_preference",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1788392026000,
+      "tag": "0044_muse_spark_cpa_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794967282000,
+      "tag": "0045_translation_session_glossary_terms",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1794986571150,
+      "tag": "0046_translation_replacements",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794986727939,
+      "tag": "0047_episode_paragraph_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795182348959,
+      "tag": "0048_opencode_go_provider",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796276033000,
+      "tag": "0049_translation_queue_plan",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796392800000,
+      "tag": "0050_queue_intent_and_continue_reading",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796394000000,
+      "tag": "0051_reading_preparation",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796551800000,
+      "tag": "0052_glossary_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796571400000,
+      "tag": "0053_glossary_occurrences",
+      "breakpoints": true
+    }
+  ]
+}

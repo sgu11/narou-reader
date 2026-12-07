@@ -1,0 +1,77 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+/test-results
+/playwright-report
+/.theme-shots
+
+# next.js
+/public/offline-build.js
+/public/offline-reader.js
+/public/offline-reader.css
+/.next/
+/out/
+
+# production
+/build
+/data/
+/docker-compose.override.yml
+
+# misc
+.DS_Store
+*.pem
+.codegraph
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env
+.env.local
+.env.*.local
+.env.production
+
+# playwright mcp
+.playwright-mcp/
+
+# screenshots (dev-only)
+screenshots/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+.gstack/
+.superpowers/
+
+# Claude Code per-user settings (not shared with team)
+.claude/settings.local.json
+
+demo/output/
+
+# webreel cache
+**/.webreel/
+demo/videos/
+
+# design-deck handoff zips (unpacked source kept under docs/layout/layout-v2/)
+docs/layout/**/*-handoff.zip
+.pi-subagents/
+
+# opencode runtime state
+.opencode/

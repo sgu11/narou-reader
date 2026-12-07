@@ -1,0 +1,2 @@
+export const MAX_NOVEL_NOTES_CHARS = 2_000;
+export const MAX_GLOSSARY_ENTRY_NOTES_CHARS = 80;

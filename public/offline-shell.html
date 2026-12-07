@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko" data-offline-profile="" data-offline-path="">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/offline-shell.css" />
+    <script defer src="/offline-shell.js"></script>
+    <title>오프라인 서재 · Shosetu Reader</title>
+  </head>
+  <body>
+    <main>
+      <nav class="top-nav">
+        <a id="back" hidden></a>
+        <div class="nav-actions">
+          <a id="live-link" class="nav-action" hidden></a>
+          <button id="retry-btn" type="button" class="nav-action" hidden></button>
+        </div>
+      </nav>
+      <header>
+        <h1 id="title">오프라인 서재</h1>
+        <p id="subtitle"></p>
+      </header>
+      <section id="sync-bar" class="sync-bar" hidden>
+        <span id="sync-text" role="status"></span>
+        <button id="sync-btn" type="button" class="sync-btn" hidden></button>
+      </section>
+      <section id="feature" hidden></section>
+      <section id="catalog" hidden>
+        <div class="section-heading">
+          <h2 id="list-title"></h2>
+          <label id="sort-label" hidden
+            ><span class="sr-only"></span
+            ><select id="sort"></select
+          ></label>
+        </div>
+        <input id="search" type="search" autocomplete="off" />
+        <p id="count" role="status"></p>
+        <ul id="items"></ul>
+        <button id="more" hidden></button>
+      </section>
+      <section id="empty-state" class="empty-state" hidden>
+        <p id="status" role="status"></p>
+        <div class="empty-actions">
+          <a id="empty-cta" class="primary-cta" hidden></a>
+          <button id="empty-retry" type="button" class="secondary-cta" hidden></button>
+        </div>
+      </section>
+      <noscript>저장한 회차를 보려면 JavaScript를 켜 주세요.</noscript>
+    </main>
+  </body>
+</html>

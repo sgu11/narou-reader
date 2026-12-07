@@ -1,0 +1,122 @@
+services:
+  db:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    # Read-heavy single-user workload on SSD; stock defaults
+    # (shared_buffers=128MB, random_page_cost=4) leave the planner
+    # pessimistic about index scans and starve aggregate-heavy pages.
+    command:
+      - 'postgres'
+      - '-c'
+      - 'shared_buffers=${PG_SHARED_BUFFERS:-512MB}'
+      - '-c'
+      - 'effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-1536MB}'
+      - '-c'
+      - 'work_mem=${PG_WORK_MEM:-64MB}'
+      - '-c'
+      - 'maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-128MB}'
+      - '-c'
+      - 'random_page_cost=1.1'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shosetu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shosetu}
+      POSTGRES_DB: ${POSTGRES_DB:-shosetu_reader}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    # AOF (everysec) so queued jobs survive a Redis crash/restart between
+    # the 30s reconcile sweeps that rebuild the queue from Postgres.
+    command:
+      [
+        'redis-server',
+        '--requirepass',
+        '${REDIS_PASSWORD:-shosetu}',
+        '--appendonly',
+        'yes',
+        '--appendfsync',
+        'everysec',
+      ]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-shosetu}
+    expose:
+      - '6379'
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli --no-auth-warning -a "$$REDIS_PASSWORD" ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      args:
+        APP_REVISION: ${APP_REVISION:-dev}
+    restart: unless-stopped
+    labels:
+      - 'com.centurylinklabs.watchtower.enable=false'
+    ports:
+      - '127.0.0.1:3000:3000'
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shosetu}:${POSTGRES_PASSWORD:-shosetu}@db:5432/${POSTGRES_DB:-shosetu_reader}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-shosetu}@redis:6379
+    healthcheck:
+      test:
+        ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:3000/api/ready']
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      args:
+        APP_REVISION: ${APP_REVISION:-dev}
+    restart: unless-stopped
+    labels:
+      - 'com.centurylinklabs.watchtower.enable=false'
+    command: ['node', '--import', 'tsx', 'scripts/worker.ts']
+    # Fresh dependency checks plus queue-loop / active-lease activity.
+    healthcheck:
+      test: ['CMD', 'node', 'scripts/worker-health.mjs']
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shosetu}:${POSTGRES_PASSWORD:-shosetu}@db:5432/${POSTGRES_DB:-shosetu_reader}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-shosetu}@redis:6379
+    deploy:
+      replicas: ${WORKER_SCALE:-1}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
