@@ -16,25 +16,25 @@ want to read offline.
 - **Cozy DOM reader** — Switch among JA, KO, and bilingual views, with self-hosted MaruBuri and author emphasis dots.
 - **Offline-first PWA** — Download selected editions. A service worker serves saved content, and IndexedDB keeps the local catalog and pending reading progress.
 
-## Visual Showcase
+## v2 Interface Preview
 
 ### Bilingual reader
 
-![Cozy reader aligning Japanese and Korean paragraphs, with emphasis dots over 계절](docs/images/showcase-reader-bilingual.png)
+![v2 reader pairing Japanese and Korean paragraphs, with emphasis dots over 계절 and floating reading controls](docs/images/showcase-reader-bilingual.png)
 
 _Follow each Japanese paragraph with its Korean translation. The emphasis dots over 계절 preserve the author's emphasis._
 
 ### Shared bookshelf
 
-![Sepia bookshelf with the current profile’s continue-reading card and shared novel list](docs/images/showcase-library.png)
+![v2 shared bookshelf with a continue-reading card, reading progress, and book covers](docs/images/showcase-library.png)
 
 _The household shares the shelf. Continue reading returns the active profile to its own saved episode and position._
 
-### Translation workbench
+### Translation glossary
 
-![Glossary with confirmed character names, furigana, speech-register notes, and a novel translation note](docs/images/showcase-workbench.png)
+![v2 novel glossary with a translation style guide, confirmed character names, and a suggested place name](docs/images/showcase-workbench.png)
 
-_Edit readings and speech-register notes, record novel-specific exceptions, and preview how a confirmed spelling change affects existing translations._
+_Set a translation style guide for each novel, add character and place names, and review suggested terms._
 
 ## System Architecture
 
