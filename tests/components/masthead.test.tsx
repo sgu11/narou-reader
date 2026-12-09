@@ -75,7 +75,7 @@ describe('Masthead', () => {
 
   it('shows the brand wordmark linking home', () => {
     renderMasthead('en');
-    const brand = screen.getByRole('link', { name: 'Shosetu Reader' });
+    const brand = screen.getByRole('link', { name: 'Narou Reader' });
     expect(brand).toHaveAttribute('href', '/');
   });
 
@@ -83,5 +83,11 @@ describe('Masthead', () => {
     mockPathname = '/reader/abc-123';
     const { container } = renderMasthead('ko');
     expect(container.firstChild).toBeNull();
+  });
+
+  it('renders a v2 switch link mapped to the current route', () => {
+    mockPathname = '/ranking';
+    renderMasthead('ko');
+    expect(screen.getByRole('link', { name: 'v2로 전환' })).toHaveAttribute('href', '/v2/ranking');
   });
 });

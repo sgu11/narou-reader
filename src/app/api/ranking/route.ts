@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRanking } from '@/modules/catalog/application/get-ranking';
-import {
-  getRankingSections,
-  type RankingScope,
-} from '@/modules/catalog/application/get-ranking-sections';
+import type { RankingScope } from '@/modules/catalog/application/get-ranking-sections';
+import { getCachedRankingSections } from '@/modules/catalog/application/get-cached-ranking-sections';
 import { resolveActiveProfileContext } from '@/modules/identity/application/profiles';
 import { resolveAdultContext } from '@/modules/catalog/application/adult-context';
 import { SourceHttpError, type RankingPeriod } from '@/modules/source/domain/source-adapter';
 import { rateLimit } from '@/lib/rate-limit';
 import { getCachedRanking } from '@/lib/ranking-cache';
 import { lookupCachedTranslations } from '@/lib/translate-cache';
+import { lookupCachedSynopses } from '@/modules/catalog/application/novel-synopsis-cache';
 import { logger } from '@/lib/logger';
 import { getAdapter } from '@/modules/source/infra/registry';
 import { RANKING_BROWSE_LIMIT, RANKING_PAGE_SIZE } from '@/modules/source/domain/ranking-limits';
@@ -33,6 +32,7 @@ const VALID_SCOPES = new Set<RankingScope>([
   'nocturne',
   'kakuyomu',
   'alphapolis',
+  'tales',
 ]);
 
 const RATE_LIMIT_CONFIG = { limit: 20, windowSeconds: 60 };
@@ -108,28 +108,31 @@ export async function GET(req: NextRequest) {
     const profile = await resolveActiveProfileContext();
     const ctx = await resolveAdultContext(profile?.userId ?? null);
 
-    const adultBucket = ctx?.adultContentEnabled ? 'adult' : 'sfw';
-    const sections = await getCachedRanking(
-      `sections:${scopeParam}:${period}:${limit}:${adultBucket}`,
-      () =>
-        getRankingSections({
-          scope: scopeParam,
-          period,
-          limit,
-          ctx,
-        })
-    );
+    const sections = await getCachedRankingSections({ scope: scopeParam, period, limit, ctx });
+    const items = sections.flatMap((section) => section.items);
+    const [titleTranslations, synopsisTranslations] = await Promise.all([
+      getSavedRankingTitles(items),
+      lookupCachedSynopses(
+        items.flatMap(({ summaryJa, summaryKo }) => (summaryJa && !summaryKo ? [summaryJa] : []))
+      ).catch(() => new Map<string, string>()),
+    ]);
 
     return NextResponse.json(
       {
-        sections,
+        sections: sections.map((section) => ({
+          ...section,
+          items: section.items.map((item) => ({
+            ...item,
+            summaryKo: item.summaryKo ?? synopsisTranslations.get(item.summaryJa ?? '') ?? null,
+          })),
+        })),
         period,
         scope: scopeParam,
-        titleTranslations: await getSavedRankingTitles(sections.flatMap(({ items }) => items)),
+        titleTranslations,
       },
       {
         headers: {
-          'Cache-Control': 'private, max-age=60, stale-while-revalidate=300',
+          'Cache-Control': 'private, no-cache',
           Vary: 'Cookie',
         },
       }

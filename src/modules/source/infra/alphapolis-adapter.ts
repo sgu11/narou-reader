@@ -74,7 +74,10 @@ export function parseWorkPage(html: string): WorkPageInfo {
   const cover = extractCoverData(html);
   const $ = cheerio.load(html);
 
-  const summary = $('.content-info .abstract, .abstract').first().text().trim();
+  const summary = $('.p-content-info__abstract, .content-info .abstract, .abstract')
+    .first()
+    .text()
+    .trim();
 
   let isCompleted: boolean | null = null;
   $('.content-status').each((_i, el) => {
@@ -186,7 +189,12 @@ export function parseRankingPage(html: string, limit: number): NovelMetadata[] {
       id: composite,
       title,
       authorName: '',
-      summary: '',
+      summary: $(el)
+        .closest('.c-content, .section.novels')
+        .find('.c-content__abstract, .abstract')
+        .first()
+        .text()
+        .trim(),
       firstPublishedAt: null,
       lastUpdatedAt: null,
       isCompleted: null,

@@ -1,6 +1,6 @@
 {
-  "name": "Shosetu Reader",
-  "short_name": "Shosetu",
+  "name": "Narou Reader",
+  "short_name": "Narou",
   "description": "Japanese web novel reader with Korean translation.",
   "start_url": "/library",
   "shortcuts": [{ "name": "오프라인 서재", "url": "/offline" }],

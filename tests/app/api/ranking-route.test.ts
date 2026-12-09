@@ -33,6 +33,7 @@ it.each([
     new NextRequest(`http://localhost/api/ranking?format=sections${query}`)
   );
   expect(response.ok).toBe(true);
+  expect(response.headers.get('Cache-Control')).toBe('private, no-cache');
   expect(await response.json()).toMatchObject({ sections: [] });
   expect(getRankingSections).toHaveBeenCalledWith({
     scope: 'syosetu',

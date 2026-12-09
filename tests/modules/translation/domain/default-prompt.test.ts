@@ -104,9 +104,9 @@ describe('resolveEffectiveGlobalPrompt', () => {
       .replace(/^- 일본어에서 외국인 이름과 성을 구분하는 등호.*\n/m, '');
     expect(legacyV5).not.toBe(DEFAULT_GLOBAL_PROMPT);
     expect(resolveEffectiveGlobalPrompt(legacyV5)).toBe(DEFAULT_GLOBAL_PROMPT);
-    expect(BENCHMARK_PROMPT_CONTRACT.version).toBe('benchmark-prompt-contract-v11');
+    expect(BENCHMARK_PROMPT_CONTRACT.version).toBe('benchmark-prompt-contract-v12');
     expect(BENCHMARK_PROMPT_CONTRACT.providerBasePromptVersion).toBe(
-      'provider-base-system-prompt-v8'
+      'provider-base-system-prompt-v9'
     );
     expect(BENCHMARK_PROMPT_CONTRACT.defaultGlobalPromptVersion).toBe('default-global-prompt-v9');
     expect(BENCHMARK_PROMPT_CONTRACT.sourceLayoutInstructionVersion).toBe(

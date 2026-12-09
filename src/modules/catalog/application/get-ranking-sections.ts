@@ -1,25 +1,19 @@
-import { and, eq, inArray } from "drizzle-orm";
-import { getDb } from "@/lib/db/client";
-import { novels } from "@/lib/db/schema";
-import { getAdapter, listEnabledSites } from "@/modules/source/infra/registry";
+import { and, eq, inArray } from 'drizzle-orm';
+import { getDb } from '@/lib/db/client';
+import { novels } from '@/lib/db/schema';
+import { getAdapter, listEnabledSites } from '@/modules/source/infra/registry';
 import {
   SourceHttpError,
   type NovelMetadata,
   type RankingPeriod,
   type SourceSite,
-} from "@/modules/source/domain/source-adapter";
-import {
-  filterAdultContent,
-  type AdultFilterContext,
-} from "./adult-filter";
-import {
-  loadLatestSnapshots,
-  recordRankingSnapshots,
-} from "./ranking-snapshots";
+} from '@/modules/source/domain/source-adapter';
+import { filterAdultContent, type AdultFilterContext } from './adult-filter';
+import { loadLatestSnapshots, recordRankingSnapshots } from './ranking-snapshots';
 
 const SECTION_TIMEOUT_MS = 8000;
 
-export type SectionStatus = "ok" | "timeout" | "error";
+export type SectionStatus = 'ok' | 'timeout' | 'error';
 
 export interface RankingSectionItem {
   rank: number;
@@ -31,6 +25,8 @@ export interface RankingSectionItem {
   isCompleted: boolean | null;
   sourceUrl: string;
   novelId: string | null;
+  summaryJa: string | null;
+  summaryKo: string | null;
   previousRank: number | null;
   /** Positive means a rise in rank. Null means no previous rank or no movement. */
   rankDelta: number | null;
@@ -55,9 +51,9 @@ export interface RankingSection {
   meta: RankingSectionMeta;
 }
 
-export type RankingScope = "sfw" | "all" | SourceSite;
+export type RankingScope = 'sfw' | 'all' | SourceSite;
 
-interface FetchOpts {
+export interface RankingSectionOptions {
   scope: RankingScope;
   period: RankingPeriod;
   limit: number;
@@ -67,8 +63,8 @@ interface FetchOpts {
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(
-      () => reject(Object.assign(new Error("timeout"), { name: "TimeoutError" })),
-      ms,
+      () => reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })),
+      ms
     );
     p.then(
       (v) => {
@@ -78,17 +74,17 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
       (e) => {
         clearTimeout(timer);
         reject(e);
-      },
+      }
     );
   });
 }
 
 function resolveSitesForScope(scope: RankingScope, ctx: AdultFilterContext | null): SourceSite[] {
   const enabled = listEnabledSites();
-  if (scope === "sfw") {
+  if (scope === 'sfw') {
     return enabled.filter((s) => !getAdapter(s).isAdult);
   }
-  if (scope === "all") {
+  if (scope === 'all') {
     if (!ctx?.adultContentEnabled) {
       return enabled.filter((s) => !getAdapter(s).isAdult);
     }
@@ -100,9 +96,9 @@ function resolveSitesForScope(scope: RankingScope, ctx: AdultFilterContext | nul
   return [scope];
 }
 
-async function loadExistingNovelIds(
-  picks: Array<{ site: SourceSite; sourceId: string }>,
-): Promise<Map<string, string>> {
+async function loadExistingNovels(
+  picks: Array<{ site: SourceSite; sourceId: string }>
+): Promise<Map<string, { id: string; summaryJa: string | null; summaryKo: string | null }>> {
   if (picks.length === 0) return new Map();
   const db = getDb();
   const bySite = new Map<SourceSite, string[]>();
@@ -111,14 +107,20 @@ async function loadExistingNovelIds(
     arr.push(p.sourceId);
     bySite.set(p.site, arr);
   }
-  const out = new Map<string, string>();
+  const out = new Map<string, { id: string; summaryJa: string | null; summaryKo: string | null }>();
   for (const [site, ids] of bySite) {
     const rows = await db
-      .select({ id: novels.id, sourceSite: novels.sourceSite, sourceId: novels.sourceId })
+      .select({
+        id: novels.id,
+        sourceSite: novels.sourceSite,
+        sourceId: novels.sourceId,
+        summaryJa: novels.summaryJa,
+        summaryKo: novels.summaryKo,
+      })
       .from(novels)
       .where(and(eq(novels.sourceSite, site), inArray(novels.sourceId, ids)));
     for (const row of rows) {
-      out.set(`${row.sourceSite}::${row.sourceId}`, row.id);
+      out.set(`${row.sourceSite}::${row.sourceId}`, row);
     }
   }
   return out;
@@ -127,12 +129,13 @@ async function loadExistingNovelIds(
 function toSectionItems(
   site: SourceSite,
   items: NovelMetadata[],
-  novelIdLookup: Map<string, string>,
-  previousRankBySourceId: Map<string, number>,
+  existingNovels: Awaited<ReturnType<typeof loadExistingNovels>>,
+  previousRankBySourceId: Map<string, number>
 ): RankingSectionItem[] {
   const adapter = getAdapter(site);
   return items.map((meta, index) => {
     const rank = index + 1;
+    const novel = existingNovels.get(`${site}::${meta.id}`);
     const previousRank = previousRankBySourceId.get(meta.id) ?? null;
     const rankDelta =
       previousRank == null ? null : previousRank === rank ? null : previousRank - rank;
@@ -145,16 +148,16 @@ function toSectionItems(
       totalEpisodes: meta.totalEpisodes,
       isCompleted: meta.isCompleted,
       sourceUrl: adapter.buildNovelUrl(meta.id),
-      novelId: novelIdLookup.get(`${site}::${meta.id}`) ?? null,
+      novelId: novel?.id ?? null,
+      summaryJa: novel?.summaryJa?.trim() || meta.summary.trim() || null,
+      summaryKo: novel?.summaryKo?.trim() || null,
       previousRank,
       rankDelta,
     };
   });
 }
 
-export async function getRankingSections(
-  opts: FetchOpts,
-): Promise<RankingSection[]> {
+export async function getRankingSections(opts: RankingSectionOptions): Promise<RankingSection[]> {
   const sites = resolveSitesForScope(opts.scope, opts.ctx);
   if (sites.length === 0) return [];
 
@@ -164,29 +167,29 @@ export async function getRankingSections(
       if (!adapter.supportedPeriods.includes(opts.period)) {
         throw Object.assign(
           new Error(`${site} does not support the ${opts.period} ranking period`),
-          { name: "UnsupportedRankingPeriodError" },
+          { name: 'UnsupportedRankingPeriodError' }
         );
       }
       const start = Date.now();
       const items = await withTimeout(
         adapter.fetchRanking(opts.period, opts.limit),
-        SECTION_TIMEOUT_MS,
+        SECTION_TIMEOUT_MS
       );
       const latencyMs = Date.now() - start;
       return { site, items, latencyMs, fetchedAt: new Date(start).toISOString() };
-    }),
+    })
   );
 
   const all: Array<{ site: SourceSite; sourceId: string }> = [];
   for (const r of settled) {
-    if (r.status === "fulfilled") {
+    if (r.status === 'fulfilled') {
       for (const m of r.value.items) {
         all.push({ site: r.value.site, sourceId: m.id });
       }
     }
   }
-  const [novelIdLookup, previousRankBySection] = await Promise.all([
-    loadExistingNovelIds(all),
+  const [existingNovels, previousRankBySection] = await Promise.all([
+    loadExistingNovels(all),
     loadPreviousRanks(settled, opts.period),
   ]);
 
@@ -200,20 +203,20 @@ export async function getRankingSections(
       cacheHit: null,
       upstreamStatus: null,
     };
-    if (r.status === "fulfilled") {
+    if (r.status === 'fulfilled') {
       const filtered = filterAdultContent(
         r.value.items.map((m) => ({ ...m, sourceSite: site })),
-        opts.ctx,
+        opts.ctx
       );
       return {
         site,
-        status: "ok",
+        status: 'ok',
         errorMessage: null,
         items: toSectionItems(
           site,
           filtered,
-          novelIdLookup,
-          previousRankBySection.get(site) ?? new Map(),
+          existingNovels,
+          previousRankBySection.get(site) ?? new Map()
         ),
         meta: {
           ...cacheHitBase,
@@ -223,45 +226,64 @@ export async function getRankingSections(
       };
     }
     const err = r.reason as Error | undefined;
-    const isTimeout = err?.name === "TimeoutError";
+    const isTimeout = err?.name === 'TimeoutError';
     return {
       site,
-      status: isTimeout ? "timeout" : "error",
-      errorMessage: isTimeout ? "timeout" : err?.message ?? "unknown error",
+      status: isTimeout ? 'timeout' : 'error',
+      errorMessage: isTimeout ? 'timeout' : (err?.message ?? 'unknown error'),
       items: [],
       meta: {
         ...cacheHitBase,
-        upstreamStatus: err instanceof SourceHttpError ? err.statusCode ?? null : null,
+        upstreamStatus: err instanceof SourceHttpError ? (err.statusCode ?? null) : null,
       },
     };
   });
 }
 
 async function loadPreviousRanks(
-  settled: PromiseSettledResult<{ site: SourceSite; items: NovelMetadata[]; latencyMs: number; fetchedAt: string }>[],
-  period: RankingPeriod,
+  settled: PromiseSettledResult<{
+    site: SourceSite;
+    items: NovelMetadata[];
+    latencyMs: number;
+    fetchedAt: string;
+  }>[],
+  period: RankingPeriod
 ): Promise<Map<SourceSite, Map<string, number>>> {
   const out = new Map<SourceSite, Map<string, number>>();
   const cutoff = new Date();
   await Promise.all(
     settled
-      .filter((r): r is PromiseFulfilledResult<{ site: SourceSite; items: NovelMetadata[]; latencyMs: number; fetchedAt: string }> => r.status === "fulfilled")
+      .filter(
+        (
+          r
+        ): r is PromiseFulfilledResult<{
+          site: SourceSite;
+          items: NovelMetadata[];
+          latencyMs: number;
+          fetchedAt: string;
+        }> => r.status === 'fulfilled'
+      )
       .map(async (r) => {
         const sourceIds = r.value.items.map((m) => m.id);
         const lookup = await loadLatestSnapshots(r.value.site, period, sourceIds, cutoff);
         out.set(r.value.site, lookup);
-      }),
+      })
   );
   return out;
 }
 
 async function persistSnapshots(
-  settled: PromiseSettledResult<{ site: SourceSite; items: NovelMetadata[]; latencyMs: number; fetchedAt: string }>[],
-  period: RankingPeriod,
+  settled: PromiseSettledResult<{
+    site: SourceSite;
+    items: NovelMetadata[];
+    latencyMs: number;
+    fetchedAt: string;
+  }>[],
+  period: RankingPeriod
 ): Promise<void> {
   const byFetchedAt = new Map<string, { site: SourceSite; sourceId: string; rank: number }[]>();
   for (const r of settled) {
-    if (r.status !== "fulfilled") continue;
+    if (r.status !== 'fulfilled') continue;
     const bucket = byFetchedAt.get(r.value.fetchedAt) ?? [];
     r.value.items.forEach((m, index) => {
       bucket.push({
@@ -275,7 +297,7 @@ async function persistSnapshots(
   for (const [fetchedAt, entries] of byFetchedAt) {
     await recordRankingSnapshots(
       entries.map((e) => ({ sourceSite: e.site, period, sourceId: e.sourceId, rank: e.rank })),
-      new Date(fetchedAt),
+      new Date(fetchedAt)
     );
   }
 }

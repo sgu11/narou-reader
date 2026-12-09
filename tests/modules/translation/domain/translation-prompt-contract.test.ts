@@ -124,6 +124,23 @@ describe('translation prompt contract', () => {
     expect(finalized.missingIndexedLineIds).toBeUndefined();
   });
 
+  it('applies the quotation style in provider output and asks correction modes to follow it', () => {
+    const sourceText = 'まず「予知」を覚えた。\n\n『魔法図鑑』という本を読んだ。';
+    const output = '[1] 우선 「예지」를 배웠다.\n[2] 『마법 도감』이라는 책을 읽었다.';
+    expect(
+      finalizeProviderTranslationOutput(output, {
+        sourceText,
+        sourceLanguage: 'ja',
+        targetLanguage: 'ko',
+      }).translatedText
+    ).toBe('우선 ‘예지’를 배웠다.\n\n《마법 도감》이라는 책을 읽었다.');
+    for (const mode of ['translate', 'repair', 'contextual-review'] as const) {
+      const prompt = buildTranslationSystemPrompt('', '', { mode });
+      expect(prompt).toContain('inline skill labels such as ‘예지’');
+      expect(prompt).toContain('book titles such as 《마법 도감》');
+    }
+  });
+
   it.each([true, false])(
     'cleans title brackets in an author note with indexedLines=%s',
     (indexedLines) => {

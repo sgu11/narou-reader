@@ -2,7 +2,8 @@
 
 ## Self-hosted Docker Compose
 
-Keep `.env.production`, overrides, and data volumes host-owned. Configure the
+The Compose project name is `narou-reader`. Keep `.env.production`, overrides,
+and data volumes host-owned. Configure the
 same translation provider, endpoint, model policy, and credentials for the app
 and workers. Protect the instance at its ingress. Private targets and release
 access are documented in the operator runbook.
@@ -24,6 +25,17 @@ the intended replica count before starting workers. Record the previous image
 IDs, runtime configuration, and database backup before an update. Roll back
 app and worker images together, keeping dependency volumes intact. Check schema
 compatibility before rolling back across migrations.
+
+### Adopting the new project name
+
+An existing `shosetu-reader` project may have Compose volumes named with the
+old project prefix. Before switching, inspect the running PostgreSQL and Redis
+mounts and take verified backups. Drain active work and stop the old stack
+before starting the new one. Keep the existing volumes attached by their
+explicit names, or preserve the existing bind directories when moving a
+deployment checkout. Verify the resolved mounts, listener bindings, and worker
+count before starting the renamed stack. Keep the old configuration and images
+available for rollback.
 
 | Probe                   | Contract                                                                         |
 | ----------------------- | -------------------------------------------------------------------------------- |

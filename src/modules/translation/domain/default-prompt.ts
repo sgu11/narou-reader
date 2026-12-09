@@ -52,8 +52,8 @@ export function resolveEffectiveGlobalPrompt(globalPrompt: string | null | undef
 }
 
 export const BENCHMARK_PROMPT_CONTRACT = {
-  version: 'benchmark-prompt-contract-v11',
-  providerBasePromptVersion: 'provider-base-system-prompt-v8',
+  version: 'benchmark-prompt-contract-v12',
+  providerBasePromptVersion: 'provider-base-system-prompt-v9',
   defaultGlobalPromptVersion: 'default-global-prompt-v9',
   sourceLayoutInstructionVersion: 'indexed-nonblank-lines-v4',
   chunkContinuityInstructionVersion: 'paired-source-target-tail-v3',

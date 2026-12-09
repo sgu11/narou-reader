@@ -3,7 +3,7 @@ import { novelStatusOverviewSchema } from './status-overview-schema';
 
 export const novelResponseSchema = z.object({
   id: z.string().uuid(),
-  sourceSite: z.enum(['syosetu', 'nocturne', 'kakuyomu', 'alphapolis']).optional(),
+  sourceSite: z.enum(['syosetu', 'nocturne', 'kakuyomu', 'alphapolis', 'tales']).optional(),
   sourceId: z.string(),
   sourceUrl: z.string().url(),
   titleJa: z.string(),

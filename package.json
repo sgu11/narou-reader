@@ -1,5 +1,5 @@
 {
-  "name": "shosetu-reader",
+  "name": "narou-reader",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.25.0",
@@ -20,7 +20,10 @@
     "demo:record": "npx webreel record --config demo/webreel.config.json",
     "demo:render": "bash demo/scripts/render.sh",
     "demo:validate": "npx webreel validate --config demo/webreel.config.json",
-    "build": "node scripts/build-offline-reader.mjs && next build",
+    "v2:dev": "pnpm --filter narou-reader-v2 dev",
+    "v2:build": "pnpm --filter narou-reader-v2 build",
+    "v2:typecheck": "pnpm --filter narou-reader-v2 typecheck",
+    "build": "node scripts/build-offline-reader.mjs && pnpm --filter narou-reader-v2 build && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

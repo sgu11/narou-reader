@@ -43,13 +43,20 @@ interface Section {
   meta?: SectionMeta;
 }
 
-const SCOPES: ReadonlyArray<SourceSite> = ['syosetu', 'nocturne', 'kakuyomu', 'alphapolis'];
+const SCOPES: ReadonlyArray<SourceSite> = [
+  'syosetu',
+  'nocturne',
+  'kakuyomu',
+  'alphapolis',
+  'tales',
+];
 
 const PERIOD_BY_SCOPE: Record<SourceSite, RankingPeriod[]> = {
   syosetu: ['daily', 'weekly', 'monthly', 'quarterly'],
   nocturne: ['daily', 'weekly', 'monthly', 'quarterly'],
   kakuyomu: ['daily', 'weekly', 'monthly', 'yearly', 'entire'],
   alphapolis: ['hot'],
+  tales: ['daily', 'weekly', 'monthly', 'entire'],
 };
 
 const NO_PENDING_TITLES = new Set<string>();

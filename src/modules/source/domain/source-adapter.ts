@@ -1,26 +1,23 @@
-export type SourceSite = "syosetu" | "nocturne" | "kakuyomu" | "alphapolis";
+export type SourceSite = 'syosetu' | 'nocturne' | 'kakuyomu' | 'alphapolis' | 'tales';
 
 export type RankingPeriod =
-  | "daily"
-  | "weekly"
-  | "monthly"
-  | "quarterly"
-  | "yearly"
-  | "entire"
-  | "hot";
+  'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'entire' | 'hot';
 
 export class SourceHttpError extends Error {
-  constructor(message: string, public readonly statusCode?: number) {
+  constructor(
+    message: string,
+    public readonly statusCode?: number
+  ) {
     super(message);
-    this.name = "SourceHttpError";
+    this.name = 'SourceHttpError';
   }
 }
 
 export interface EpisodeRef {
   episodeNumber: number;
   /**
-   * The decimal episode ordinal on Syosetu, Nocturne and AlphaPolis, or Kakuyomu’s opaque TOC
-   * ID.
+   * The decimal episode ordinal on Syosetu, Nocturne and AlphaPolis, or the opaque
+   * TOC ID on Kakuyomu and Tales.
    */
   sourceEpisodeId: string;
 }

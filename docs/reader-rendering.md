@@ -23,6 +23,16 @@ structural cues and can show unmatched or grouped paragraphs. Switching modes
 preserves the current viewport anchor where available. Comparison views and
 chapters without source text leave saved progress unchanged.
 
+V2 Korean prose wraps at word boundaries in both KO and JA·KO. On an episode
+page, scrolling down hides the top bar, scrolling up reveals it, and the
+bottom reading controls stay available. The top bar also appears at the start
+of the page and when its controls receive keyboard focus.
+
+The v2 reading dock links to adjacent episodes and cycles KO, JA·KO and JA
+with one language button. The glossary button toggles highlighting, which
+defaults to off and saves the reader's selection. The inspector's glossary
+tab also offers highlighting for unconfirmed names only.
+
 Use Chromium for rendering and offline checks. Validate font responses and
 actual faces through CDP `CSS.getPlatformFontsForNode`. Computed family names
 alone can include unloaded fonts. See [runtime operations](runtime-operations.md).

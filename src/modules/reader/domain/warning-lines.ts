@@ -1,6 +1,6 @@
-import type { ReaderSection } from '../api/schemas';
+export const readerSections = ['body', 'preface', 'afterword'] as const;
 
-export type ReaderLine = { section: ReaderSection; line: number };
+export type ReaderLine = { section: (typeof readerSections)[number]; line: number };
 
 export function readerLineKey({ section, line }: ReaderLine) {
   return `${section}:${line}`;

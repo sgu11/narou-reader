@@ -8,6 +8,7 @@ import { callChatCompletion } from '@/modules/translation/infra/chat-completion'
 import type { JobExecutionGuard } from '@/modules/jobs/application/job-queue';
 import { JobLeaseLostError } from '@/modules/jobs/domain/job-lease-lost-error';
 import { resolveServerWorkloadRuntime } from '@/modules/translation/application/resolve-server-workload-runtime';
+import { lookupCachedSynopses, synopsisCacheKey } from './novel-synopsis-cache';
 
 const foregroundTranslations = new Map<string, Promise<void>>();
 const MAX_CONCURRENT = 3;
@@ -59,9 +60,6 @@ async function translateNovelMetadataInner(
   novelId: string,
   guard?: JobExecutionGuard
 ): Promise<void> {
-  if (!env.DEEPSEEK_API_KEY && !env.OPENROUTER_API_KEY && !env.CPA_KEY && !env.OPENCODE_API_KEY)
-    return;
-
   const db = getDb();
 
   const [novel] = await db
@@ -78,12 +76,9 @@ async function translateNovelMetadataInner(
   if (!novel) return;
 
   const needsTitle = !novel.titleKo || hasTitleResidue(novel.titleJa, novel.titleKo);
-  const sourceSummary =
-    novel.summaryJa?.trim() && !novel.summaryKo?.trim() ? novel.summaryJa : null;
+  let sourceSummary = novel.summaryJa?.trim() && !novel.summaryKo?.trim() ? novel.summaryJa : null;
   if (!needsTitle && !sourceSummary) return;
 
-  const prompt = buildPrompt(novel.titleJa, sourceSummary);
-  const runtime = await resolveServerWorkloadRuntime({ workload: 'title' });
   const save = async (titleKo?: string, summaryKo?: string) => {
     await db.transaction(async (tx) => {
       await guard?.assertLease(tx);
@@ -136,14 +131,29 @@ async function translateNovelMetadataInner(
             )
           )
           .returning({ id: novels.id });
-        if (saved)
+        if (saved && sourceSummary.length <= 1000)
           await tx
             .insert(titleTranslationCache)
-            .values({ titleJa: sourceSummary, titleKo: summaryKo })
+            .values({ titleJa: synopsisCacheKey(sourceSummary), titleKo: summaryKo })
             .onConflictDoNothing();
       }
     });
   };
+  if (sourceSummary) {
+    const cached = (await lookupCachedSynopses([sourceSummary])).get(sourceSummary);
+    if (cached) {
+      await save(undefined, cached);
+      sourceSummary = null;
+    }
+  }
+  if (
+    (!needsTitle && !sourceSummary) ||
+    (!env.DEEPSEEK_API_KEY && !env.OPENROUTER_API_KEY && !env.CPA_KEY && !env.OPENCODE_API_KEY)
+  )
+    return;
+
+  const prompt = buildPrompt(novel.titleJa, sourceSummary);
+  const runtime = await resolveServerWorkloadRuntime({ workload: 'title' });
   if (novel.titleKo && !sourceSummary) {
     const checked = await checkTitleDrafts(
       [{ source: novel.titleJa, draft: novel.titleKo }],

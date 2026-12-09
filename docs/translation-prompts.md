@@ -33,14 +33,17 @@ OpenRouter's `exclude` controls visibility. Disabling reasoning also requires
 
 The default guidelines preserve actor and recipient, register changes, idioms,
 and original paragraph structure. Spoken dialogue uses double quotes.
-Thought and nested quotations use single quotes. Author notes may share a
-marked request with the body or be translated separately.
+Thought, nested quotations, and inline skill labels use single quotes. Book
+titles use double angle brackets `《…》`. Author notes may share a marked
+request with the body or be translated separately.
 
 HTML ruby emphasis is projected against the exact saved source. Every fitting
 chunk-local emphasis phrase goes into `<active_reference>`. Output places
-`(・・・)` directly after the corresponding Korean word. In author notes,
-balanced `「」` and `『』` outside Japanese citations normalize to single quotes.
-The body keeps dialogue-specific handling.
+`(・・・)` directly after the corresponding Korean word. Punctuation cleanup
+uses nearby title descriptors and label context to normalize paired corner
+brackets. Unclassified author-note pairs use single quotes. The body keeps
+dialogue-specific handling. Parenthesized Japanese citations retain their
+original punctuation.
 
 ## Glossary and continuity
 
@@ -85,8 +88,8 @@ paired tails are context only.
 
 | Contract         | Version                            |
 | ---------------- | ---------------------------------- |
-| Benchmark prompt | `benchmark-prompt-contract-v11`    |
-| Provider base    | `provider-base-system-prompt-v8`   |
+| Benchmark prompt | `benchmark-prompt-contract-v12`    |
+| Provider base    | `provider-base-system-prompt-v9`   |
 | Shared default   | `default-global-prompt-v9`         |
 | Indexed layout   | `indexed-nonblank-lines-v4`        |
 | Chunk continuity | `paired-source-target-tail-v3`     |

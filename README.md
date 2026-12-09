@@ -5,11 +5,11 @@
 # Narou Reader
 
 Narou Reader is a self-hosted Japanese web novel reader and Korean translation
-workbench for Syosetu, Nocturne, Kakuyomu, and AlphaPolis. Share a household
+workbench for Syosetu, Nocturne, Kakuyomu, AlphaPolis, and TALES. Share a household
 bookshelf, follow each story in Japanese or Korean, and keep the editions you
 want to read offline.
 
-- **Multi-source collection** — Browse rankings and fetch work details, episode lists, and source text from four sites.
+- **Multi-source collection** — Browse rankings and fetch work details, episode lists, and source text from five sites. The v2 ranking shows up to 90 results per site in groups of 30. Expand a work's synopsis as needed. Synopses for displayed works are translated in the background and reused in rankings and work details.
 - **Family bookshelf** — Share subscriptions and translations while keeping reading progress and continue-reading separate by profile.
 - **Structured JA → KO translation** — Carry story recaps across episodes and supply confirmed names, readings, and speech-register notes in each chunk's `<active_reference>`.
 - **Line-level quality checks** — Re-run deterministic lint without a model call, repair individual lines, or request a semantic audit and apply selected suggestions.
@@ -40,7 +40,7 @@ _Set a translation style guide for each novel, add character and place names, an
 
 ```mermaid
 flowchart LR
-    sources["Syosetu · Nocturne<br/>Kakuyomu · AlphaPolis"] --> app["Next.js App Router<br/>Modular monolith"]
+    sources["Syosetu · Nocturne · TALES<br/>Kakuyomu · AlphaPolis"] --> app["Next.js App Router<br/>Modular monolith"]
     app <--> postgres[("PostgreSQL")]
     app <--> redis[("Redis")]
     postgres <--> workers["Worker replicas"]

@@ -58,6 +58,14 @@ const META: Record<SourceSite, SiteMeta> = {
     ink: 'var(--src-alphapolis-ink)',
     markBg: 'var(--src-alphapolis)',
   },
+  tales: {
+    short: 'TALES',
+    full: 'TALES',
+    mark: 'T',
+    bg: 'color-mix(in oklab, var(--accent) 12%, var(--surface))',
+    ink: 'var(--foreground)',
+    markBg: '#367662',
+  },
 };
 
 interface Props {

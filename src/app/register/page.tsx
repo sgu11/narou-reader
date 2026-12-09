@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/page-header';
 import { R18Pill, SourcePill } from '@/components/source-pill';
 import { useTranslation } from '@/lib/i18n/client';
 import type { SourceSite } from '@/modules/source/domain/source-adapter';
+import { matchTalesId, matchTalesUrl } from '@/modules/source/domain/tales-url';
 
 interface RegisterResult {
   novel: {
@@ -44,6 +45,7 @@ const FORMATS: Array<{ site: SourceSite; example: string; idHint: string }> = [
     example: 'https://www.alphapolis.co.jp/novel/',
     idHint: '101715426/813048051',
   },
+  { site: 'tales', example: 'https://tales.note.com/', idHint: 'creator/w123456789abc' },
 ];
 
 function detectInput(raw: string): DetectedInput | null {
@@ -65,6 +67,8 @@ function detectInput(raw: string): DetectedInput | null {
   if (/^n[a-z0-9]+$/i.test(v)) return { site: 'syosetu', id: v.toLowerCase() };
   if (/^\d+\/\d+$/.test(v)) return { site: 'alphapolis', id: v };
   if (/^\d{15,20}$/.test(v)) return { site: 'kakuyomu', id: v };
+  const talesId = matchTalesUrl(v) ?? matchTalesId(v);
+  if (talesId) return { site: 'tales', id: talesId };
   return null;
 }
 
@@ -148,7 +152,7 @@ export default function RegisterPage() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="https://ncode.syosetu.com/n…  ·  https://kakuyomu.jp/works/…  ·  https://www.alphapolis.co.jp/novel/…"
+            placeholder="https://ncode.syosetu.com/n…  ·  https://tales.note.com/작가/작품"
             aria-label={t('register.placeholder')}
             maxLength={500}
             className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-[13px] tracking-wide text-foreground placeholder:text-muted/60 focus:outline-none"

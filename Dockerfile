@@ -9,6 +9,7 @@ RUN corepack enable
 FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY v2/package.json ./v2/package.json
 RUN pnpm install --frozen-lockfile --config.strict-dep-builds=false
 
 # --- Build ---
@@ -48,6 +49,7 @@ RUN pnpm build
 FROM base AS prod-deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY v2/package.json ./v2/package.json
 RUN pnpm install --frozen-lockfile --prod --config.strict-dep-builds=false
 
 # --- Production ---

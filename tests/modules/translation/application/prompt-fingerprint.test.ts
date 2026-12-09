@@ -12,8 +12,8 @@ const baseInput = {
 };
 
 describe('computePromptFingerprint', () => {
-  it('fingerprints the new base prompt and emphasis reference contract even with a custom prompt', () => {
-    expect(computePromptFingerprint(baseInput)).toBe('88b70c221e7ca343');
+  it('fingerprints the current base prompt and context contracts even with a custom prompt', () => {
+    expect(computePromptFingerprint(baseInput)).toBe('bbe68120abe2fe9a');
   });
 
   it('returns the same hash for identical input', () => {

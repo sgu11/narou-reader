@@ -2,7 +2,11 @@ import { createHash } from 'node:crypto';
 import { withNovelWork } from '@/modules/jobs/application/novel-work-transaction';
 import { formatGlossaryNameSpacing } from '../domain/glossary-matching';
 import type { GlossarySection, GlossaryText } from '../domain/glossary-usage';
-import { cleanupAuthorNoteBrackets, cleanupJapanesePunctuation } from '../domain/indexed-lines';
+import {
+  cleanupAuthorNoteBrackets,
+  cleanupBodyBrackets,
+  cleanupJapanesePunctuation,
+} from '../domain/indexed-lines';
 import { hasMatchingLineStructure, splitTranslationLines } from '../domain/line-structure';
 import { residueFragments, retainsVerifiedQuotes } from '../domain/script-residue';
 import { lockGlossaryMutationAndAssertNoActiveSession } from './glossary-session-guard';
@@ -23,7 +27,7 @@ export interface NovelPunctuationCleanupSummary {
 function cleanSection(section: GlossarySection, text: string | null) {
   if (!text) return text;
   const cleaned = cleanupJapanesePunctuation(text);
-  return section === 'body' ? cleaned : cleanupAuthorNoteBrackets(cleaned);
+  return section === 'body' ? cleanupBodyBrackets(cleaned) : cleanupAuthorNoteBrackets(cleaned);
 }
 
 function isSafeCleanup(source: string | null, draft: string, candidate: string) {

@@ -206,14 +206,25 @@ describe('parseRankingPage', () => {
         <section class="c-content">
           <a href="/novel/1/10">Cover</a>
           <h3 class="c-content__title"><a href="/novel/1/10">First title</a></h3>
+          <div class="c-content__abstract">First paragraph
+
+Second paragraph</div>
         </section>
         <section class="c-content">
           <h3 class="c-content__title"><a href="/novel/2/20">Second title</a></h3>
         </section>
       </div>`;
-    expect(parseRankingPage(html, 100).map(({ id, title }) => ({ id, title }))).toEqual([
-      { id: '1/10', title: 'First title' },
-      { id: '2/20', title: 'Second title' },
+    const items = parseRankingPage(html, 100);
+    const detail = parseWorkPage(
+      workHtml.replace(
+        'class="abstract">Sample summary',
+        'class="p-content-info__abstract">First paragraph\n\nSecond paragraph'
+      )
+    );
+    expect(items).toMatchObject([
+      { id: '1/10', title: 'First title', summary: detail.summary },
+      { id: '2/20', title: 'Second title', summary: '' },
     ]);
+    expect(detail.summary).toBe('First paragraph\n\nSecond paragraph');
   });
 });

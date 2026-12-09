@@ -1,14 +1,16 @@
-import type { SourceAdapter, SourceSite } from "../domain/source-adapter";
-import { syosetuAdapter } from "./syosetu-adapter";
-import { nocturneAdapter } from "./nocturne-adapter";
-import { kakuyomuAdapter } from "./kakuyomu-adapter";
-import { alphapolisAdapter } from "./alphapolis-adapter";
+import type { SourceAdapter, SourceSite } from '../domain/source-adapter';
+import { syosetuAdapter } from './syosetu-adapter';
+import { nocturneAdapter } from './nocturne-adapter';
+import { kakuyomuAdapter } from './kakuyomu-adapter';
+import { alphapolisAdapter } from './alphapolis-adapter';
+import { talesAdapter } from './tales-adapter';
 
 const adapters: Partial<Record<SourceSite, SourceAdapter>> = {
   syosetu: syosetuAdapter,
   nocturne: nocturneAdapter,
   kakuyomu: kakuyomuAdapter,
   alphapolis: alphapolisAdapter,
+  tales: talesAdapter,
 };
 
 export function getAdapter(site: SourceSite): SourceAdapter {

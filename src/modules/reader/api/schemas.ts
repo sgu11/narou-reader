@@ -5,6 +5,7 @@ import {
   translationAttemptSchema,
   translationResultSchema,
 } from '@/modules/translation/api/schemas';
+import { readerSections } from '../domain/warning-lines';
 
 const adjacentEpisodeSchema = episodeListItemSchema
   .pick({ id: true, episodeNumber: true, titleJa: true, titleKo: true, fetchStatus: true })
@@ -49,7 +50,7 @@ export const readerEditionSchema = editionMetadataSchema.extend({
 });
 export type ReaderEdition = z.infer<typeof readerEditionSchema>;
 
-export const readerSectionSchema = z.enum(['body', 'preface', 'afterword']);
+export const readerSectionSchema = z.enum(readerSections);
 export type ReaderSection = z.infer<typeof readerSectionSchema>;
 
 const singleLine = z
@@ -89,6 +90,7 @@ export const readerPayloadSchema = z.object({
     titleJa: z.string().nullable(),
     titleKo: z.string().nullable(),
     sourceTextJa: z.string().nullable(),
+    fetchStatus: z.enum(['pending', 'fetching', 'fetched', 'failed']).optional(),
     sourceChecksum: z.string().nullable().optional(),
     sourceEmphasisJa: z
       .record(

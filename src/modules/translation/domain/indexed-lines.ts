@@ -187,7 +187,7 @@ export function decodeIndexedLines(
 }
 
 export function cleanupJapanesePunctuation(text: string): string {
-  if (!/[。、]|["“][「『]/u.test(text)) return text;
+  if (!/[。、]|["“][「『]/u.test(text)) return cleanupCornerBrackets(text);
   const citations: string[] = [];
   const masked = text.replace(/[^\r\n]+/gu, (line) =>
     mapJapaneseCitations(line, (citation) => {
@@ -204,8 +204,11 @@ export function cleanupJapanesePunctuation(text: string): string {
     .replace(/、(?=[^\s」』”"')）\]】〕〉》,])/gu, ', ')
     .replace(/、/g, ',')
     .replace(/[^\r\n]+/gu, cleanupDoubleWrappedBrackets);
-  if (citations.length === 0) return normalized;
-  return normalized.replace(/\uE000CITE(\d+)\uE001/g, (_, i) => citations[Number(i)] ?? '');
+  const restored =
+    citations.length === 0
+      ? normalized
+      : normalized.replace(/\uE000CITE(\d+)\uE001/g, (_, i) => citations[Number(i)] ?? '');
+  return cleanupCornerBrackets(restored);
 }
 
 function cleanupDoubleWrappedBrackets(line: string): string {
@@ -275,6 +278,37 @@ function balancedCornerPairs(line: string): [number, number][] {
 }
 
 export function cleanupAuthorNoteBrackets(text: string): string {
+  return cleanupCornerBrackets(text, 'author-note');
+}
+
+export function cleanupBodyBrackets(text: string): string {
+  return cleanupCornerBrackets(text, 'body');
+}
+
+const titleBefore = /(?:^|[\s\p{P}])(?:책(?:의)? 제목|도서명|책명|책)\s*$/u;
+const titleAfter =
+  /^(?:\s+|(?:이라는|라는|이란|란)\s+)(?:책|서적|도서|소설|시리즈)(?:은|는|이|가|을|를|의|도)?(?=$|[\s\p{P}])/u;
+const skillBefore = /(?:^|[\s\p{P}])(?:스킬|기술|능력)(?:은|는|이|가|을|를)?\s*$/u;
+const labelText =
+  /^[\p{Script=Hangul}\p{Script=Latin}\d]+(?:[ \t-]+[\p{Script=Hangul}\p{Script=Latin}\d]+)*$/u;
+const attachedParticle = /^(?:은|는|이|가|을|를|과|와|으로|로|도|의|에|에서)(?=$|[\s\p{P}])/u;
+
+function namedCornerMarks(line: string, left: number, right: number) {
+  const label = line.slice(left + 1, right).trim();
+  if (JAPANESE_SCRIPT_RE.test(label)) return;
+  const before = line.slice(0, left);
+  const after = line.slice(right + 1);
+  if (titleBefore.test(before) || titleAfter.test(after)) return ['《', '》'] as const;
+  // A nominal term with a particle inside the surrounding prose functions as a label.
+  if (
+    labelText.test(label) &&
+    (skillBefore.test(before) || (before.trim() && attachedParticle.test(after)))
+  ) {
+    return ['‘', '’'] as const;
+  }
+}
+
+function cleanupCornerBrackets(text: string, section?: 'body' | 'author-note'): string {
   if (!/[「『]/u.test(text)) return text;
   return text
     .split(/(\r\n|\r|\n)/u)
@@ -284,8 +318,17 @@ export function cleanupAuthorNoteBrackets(text: string): string {
       const masked = mapJapaneseCitations(line, (citation) => ' '.repeat(citation.length));
       for (const [left, right] of balancedCornerPairs(masked)) {
         if (!line.slice(left + 1, right).trim()) continue;
-        edits.set(left, '‘');
-        edits.set(right, '’');
+        const namedMarks = namedCornerMarks(masked, left, right);
+        if (namedMarks) {
+          edits.set(left, namedMarks[0]);
+          edits.set(right, namedMarks[1]);
+          continue;
+        }
+        if (!section) continue;
+        if (section === 'body' && JAPANESE_SCRIPT_RE.test(masked.slice(left + 1, right))) continue;
+        const doubleQuotes = section === 'body' && line[left] === '「';
+        edits.set(left, doubleQuotes ? '“' : '‘');
+        edits.set(right, doubleQuotes ? '”' : '’');
       }
       return line.replace(/[「」『』]/gu, (mark, index: number) => edits.get(index) ?? mark);
     })

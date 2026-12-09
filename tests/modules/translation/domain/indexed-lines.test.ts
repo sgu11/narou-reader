@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyIndexedLinePatches,
   cleanupAuthorNoteBrackets,
+  cleanupBodyBrackets,
   cleanupJapanesePunctuation,
   decodeIndexedLines,
   encodeIndexedLines,
@@ -81,11 +82,16 @@ describe('indexed non-blank line anchoring', () => {
   });
 
   it('splices surgical missing-line patches without modifying unaffected lines', () => {
-    const source = '一\n\n二\n三\n四';
-    const partial = '하나\n\n둘\n\n넷';
-    const patched = applyIndexedLinePatches(partial, source, '[3] 셋。　　', [3]);
+    const source = '一\n\n二\n『魔法図鑑』という本を読んだ。\n四';
+    const partial = '「하나」\n\n둘\n\n넷';
+    const patched = applyIndexedLinePatches(
+      partial,
+      source,
+      '[3] 『마법 도감』이라는 책을 읽었다。　　',
+      [3]
+    );
 
-    expect(patched).toBe('하나\n\n둘\n셋.\n넷');
+    expect(patched).toBe('「하나」\n\n둘\n《마법 도감》이라는 책을 읽었다.\n넷');
   });
 
   it('rejects incomplete surgical patches', () => {
@@ -159,6 +165,36 @@ describe('cleanupJapanesePunctuation', () => {
   it('preserves citations, cross-line pairs and mismatched delimiters', () => {
     const input = '외전（"「原題（改訂版）」"） “「제목』” "「첫 줄\n다음 줄」"';
     expect(cleanupJapanesePunctuation(input)).toBe(input);
+  });
+
+  it('distinguishes inline labels and book titles from speech and verbatim citations', () => {
+    const input = [
+      '새 스킬은 「예지」. 전에 봤던 「치유」가 떠올랐다.',
+      '우선 「예지」를 배웠다. 「마법 도감」이라는 책을 펼쳤다.',
+      '『왕국 지도』 시리즈는 유명하다. 《오래된 지도》도 읽었다.',
+      '「가 보자」라고 외쳤다. 책 제목은 《예언》(『予言』)이다.',
+      '그가 「カ」자로 적고 「이어서\n말했다.」',
+    ].join('\r\n');
+    const cleaned = [
+      '새 스킬은 ‘예지’. 전에 봤던 ‘치유’가 떠올랐다.',
+      '우선 ‘예지’를 배웠다. 《마법 도감》이라는 책을 펼쳤다.',
+      '《왕국 지도》 시리즈는 유명하다. 《오래된 지도》도 읽었다.',
+      '「가 보자」라고 외쳤다. 책 제목은 《예언》(『予言』)이다.',
+      '그가 「カ」자로 적고 「이어서\n말했다.」',
+    ].join('\r\n');
+    expect(cleanupJapanesePunctuation(input)).toBe(cleaned);
+    expect(cleanupJapanesePunctuation(cleaned)).toBe(cleaned);
+  });
+});
+
+describe('cleanupBodyBrackets', () => {
+  it('normalizes dialogue and title quotes while preserving citations, glyphs and line breaks', () => {
+    const input =
+      '『별칭』\r\n\r\n「『외전』을 읽었다.」 외전(『原題』) 「カ」자로 썼다.\r「이어진\n대사」';
+    const expected =
+      '‘별칭’\r\n\r\n“‘외전’을 읽었다.” 외전(『原題』) 「カ」자로 썼다.\r「이어진\n대사」';
+    expect(cleanupBodyBrackets(input)).toBe(expected);
+    expect(cleanupBodyBrackets(expected)).toBe(expected);
   });
 });
 

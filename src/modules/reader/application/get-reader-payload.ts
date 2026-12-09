@@ -204,6 +204,7 @@ export async function getReaderPayload(
       titleJa: episode.titleJa,
       titleKo: getTitleKo(episode.titleJa),
       sourceTextJa: episode.normalizedTextJa,
+      fetchStatus: episode.fetchStatus,
       sourceChecksum: episode.rawHtmlChecksum ?? null,
       sourceEmphasisJa:
         novel.sourceSite === 'syosetu'

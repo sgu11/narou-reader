@@ -1,10 +1,9 @@
 import { hasMatchingWarning } from '@/modules/translation/application/quality-warning-sql';
 import { RESIDUE_WARNING_CODE } from '@/modules/translation/application/scan-novel-residue';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db/client';
 import { novels, episodes } from '@/lib/db/schema';
 import { getPlannedEpisodeIds } from '@/modules/translation/application/planned-episodes';
-import { hasTitleResidue } from '@/lib/title-residue';
 import { lookupCachedTranslations } from '@/lib/translate-cache';
 import type { NovelResponse, EpisodeListItem } from '../api/schemas';
 import {
@@ -16,6 +15,7 @@ import {
   createEmptyNovelStatusOverview,
   getNovelStatusOverviews,
 } from './get-novel-status-overviews';
+import { lookupCachedSynopses } from './novel-synopsis-cache';
 
 export async function getNovelById(novelId: string): Promise<NovelResponse | null> {
   const db = getDb();
@@ -24,36 +24,33 @@ export async function getNovelById(novelId: string): Promise<NovelResponse | nul
 
   if (!row) return null;
 
-  let titleKo = row.titleKo;
-  let summaryKo = row.summaryKo;
+  const [cachedTitles, cachedSynopses, statusMap] = await Promise.all([
+    row.titleKo ? null : lookupCachedTranslations([row.titleJa], { cleanTitlesOnly: true }),
+    row.summaryJa && !row.summaryKo?.trim() ? lookupCachedSynopses([row.summaryJa]) : null,
+    getNovelStatusOverviews([row.id]),
+  ]);
+  const cachedTitle = cachedTitles?.get(row.titleJa);
+  const cachedSynopsis = cachedSynopses?.get(row.summaryJa ?? '');
+  const titleKo = row.titleKo || cachedTitle || null;
+  const summaryKo = row.summaryKo?.trim() ? row.summaryKo : (cachedSynopsis ?? null);
 
-  const textsToLookup: string[] = [];
-  if (!titleKo) textsToLookup.push(row.titleJa);
-  if (!summaryKo && row.summaryJa) textsToLookup.push(row.summaryJa);
-
-  if (textsToLookup.length > 0) {
-    const cache = await lookupCachedTranslations(textsToLookup);
-    const cachedTitle = cache.get(row.titleJa);
-    if (!titleKo && cachedTitle && !hasTitleResidue(row.titleJa, cachedTitle))
-      titleKo = cachedTitle;
-    if (!summaryKo && row.summaryJa) summaryKo = cache.get(row.summaryJa) ?? null;
-
-    const updates: Record<string, unknown> = {};
-    if (titleKo && !row.titleKo) updates.titleKo = titleKo;
-    if (summaryKo && !row.summaryKo) updates.summaryKo = summaryKo;
-    if (Object.keys(updates).length > 0) {
-      updates.updatedAt = new Date();
-      db.update(novels)
-        .set(updates)
-        .where(eq(novels.id, row.id))
-        .then(
-          () => {},
-          () => {}
-        );
-    }
+  if (cachedTitle || cachedSynopsis) {
+    void db
+      .update(novels)
+      .set({ titleKo: cachedTitle, summaryKo: cachedSynopsis, updatedAt: new Date() })
+      .where(
+        and(
+          eq(novels.id, row.id),
+          cachedTitle
+            ? sql`${novels.titleJa} = ${row.titleJa} and ${novels.titleKo} is not distinct from ${row.titleKo}`
+            : undefined,
+          cachedSynopsis
+            ? sql`${novels.summaryJa} = ${row.summaryJa} and ${novels.summaryKo} is not distinct from ${row.summaryKo}`
+            : undefined
+        )
+      )
+      .catch(() => {});
   }
-
-  const statusMap = await getNovelStatusOverviews([row.id]);
 
   return {
     id: row.id,

@@ -21,7 +21,7 @@ import {
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Shosetu Reader',
+  title: 'Narou Reader',
   description: 'Calm web reader for Syosetu novels with resume and translation flows.',
   manifest: '/manifest.webmanifest',
 };

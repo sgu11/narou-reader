@@ -22,6 +22,16 @@ const NAV: NavItem[] = [
   { href: '/profiles', match: /^\/profiles/, labelKey: 'nav.profiles' },
 ];
 
+function resolveV2Href(pathname: string): string {
+  if (/^\/ranking(?:\/|$)/.test(pathname)) return '/v2/ranking';
+  if (/^\/queue(?:\/|$)/.test(pathname)) return '/v2/workbench';
+  if (/^\/settings(?:\/|$)/.test(pathname)) return '/v2/settings';
+  if (/^\/profiles(?:\/|$)/.test(pathname)) return '/v2/settings#settings-profile';
+  const novelMatch = pathname.match(/^\/novels\/([^/]+)/);
+  if (novelMatch) return `/v2/novels/${novelMatch[1]}`;
+  return '/v2';
+}
+
 export function Masthead() {
   const pathname = usePathname() ?? '/';
   const { t } = useTranslation();
@@ -69,6 +79,16 @@ export function Masthead() {
         </nav>
 
         <div className="flex min-w-0 items-center justify-end gap-1.5">
+          <a
+            href={resolveV2Href(pathname)}
+            aria-label="v2로 전환"
+            className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-foreground px-2.5 text-xs font-semibold text-background transition-opacity hover:opacity-85"
+          >
+            <span>v2</span>
+            <span aria-hidden className="text-[11px]">
+              ↗
+            </span>
+          </a>
           <QueueLink current={pathname === '/queue'} />
           <ProfileSwitcher />
           <ThemeToggle />

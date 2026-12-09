@@ -640,7 +640,7 @@
 
   function heading(text, subtitle = '') {
     $('title').textContent = text;
-    document.title = text + ' · Shosetu Reader';
+    document.title = text + ' · Narou Reader';
     $('subtitle').textContent = subtitle;
   }
   function feature(ep, group) {

@@ -123,7 +123,7 @@ export const dictionaries = {
     'nav.ranking': 'Ranking',
     'nav.register': 'Register',
     'nav.addNovel': 'Add novel',
-    'nav.brand': 'Shosetu Reader',
+    'nav.brand': 'Narou Reader',
     'nav.settings': 'Settings',
     'nav.profiles': 'Profiles',
     'scan.recorded': '{count} recorded flags',
@@ -219,7 +219,7 @@ export const dictionaries = {
     'status.activeBackground': 'Background work in progress',
     'status.activeTranslations': '{count} translating',
 
-    'home.title': 'Shosetu Reader',
+    'home.title': 'Narou Reader',
     'home.subtitle':
       'A calm reading environment for Japanese web novels from Syosetu, with resume flow and Korean translation.',
     'home.addNovel': 'Find a novel',
@@ -798,6 +798,7 @@ export const dictionaries = {
     'source.nocturne': 'Nocturne',
     'source.kakuyomu': 'Kakuyomu',
     'source.alphapolis': 'AlphaPolis',
+    'source.tales': 'TALES',
     'ranking.period.daily': 'Daily',
     'ranking.period.weekly': 'Weekly',
     'ranking.period.monthly': 'Monthly',
@@ -1913,6 +1914,7 @@ export const dictionaries = {
     'source.nocturne': 'Nocturne',
     'source.kakuyomu': 'Kakuyomu',
     'source.alphapolis': 'AlphaPolis',
+    'source.tales': 'TALES',
     'ranking.period.daily': '일간',
     'ranking.period.weekly': '주간',
     'ranking.period.monthly': '월간',

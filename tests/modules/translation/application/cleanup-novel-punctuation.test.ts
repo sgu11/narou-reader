@@ -32,7 +32,10 @@ it.skipIf(!process.env.TEST_DATABASE_URL)(
             episodeNumber: index + 1,
             sourceEpisodeId: String(index + 1),
             sourceUrl: `https://example.test/cleanup/${index + 1}`,
-            normalizedTextJa: '「―――」\n\n外伝『原題』を読んだ。',
+            normalizedTextJa:
+              index === 0
+                ? '第一章\n『別名』\n「予知」を手に入れた。\n『王国の地図』シリーズを読んだ。'
+                : '「―――」\n\n外伝『原題』を読んだ。',
             prefaceJa: index === 21 ? '「魔女と傭兵」' : null,
             afterwordJa: index === 21 ? '『感謝』' : index === 22 ? '「カ」の字だった。' : null,
             rawHtmlChecksum: 'current',
@@ -53,24 +56,30 @@ it.skipIf(!process.env.TEST_DATABASE_URL)(
             promptVersion: 'v1',
             isCanonical: index !== 23,
             translatedText:
-              index >= 20
-                ? '"「―――」"\r\n\r\n외전(『原題』)을 읽었다。'
-                : '“―――”\n\n외전을 읽었다.',
+              index === 0
+                ? '제1장\r\n『별칭』\r\n드디어 「예지」를 얻었다.\r\n『왕국 지도』 시리즈를 읽었다.'
+                : index < 20
+                  ? '“―――”\n\n외전을 읽었다.'
+                  : '"「―――」"\r\n\r\n외전(『原題』)을 읽었다。',
             translatedPreface: index === 21 ? '「마녀와 용병」' : null,
             translatedAfterword:
               index === 21 ? '『감사』' : index === 22 ? '「カ」자로 썼다.' : null,
             qualityWarnings:
-              index === 21 ? [truncation, { code: 'OLD', severity: 'info', message: 'Old' }] : null,
+              index === 0
+                ? [{ code: 'JAPANESE_PUNCTUATION_LEAK', severity: 'info', message: 'body 2' }]
+                : index === 21
+                  ? [truncation, { code: 'OLD', severity: 'info', message: 'Old' }]
+                  : null,
           }))
         )
         .returning();
 
       await expect(cleanupNovelPunctuation(novelId)).resolves.toEqual({
         scanned: 23,
-        updated: 2,
-        cleared: 1,
+        updated: 3,
+        cleared: 2,
         skipped: 1,
-        unchanged: 20,
+        unchanged: 19,
       });
       const editions = await db
         .select()
@@ -81,7 +90,21 @@ it.skipIf(!process.env.TEST_DATABASE_URL)(
             rows.map(({ id }) => id)
           )
         );
-      expect(editions).toHaveLength(27);
+      expect(editions).toHaveLength(28);
+      expect(editions.find(({ id }) => id === prior[0].id)).toMatchObject({
+        isCanonical: false,
+        translatedText:
+          '제1장\r\n『별칭』\r\n드디어 「예지」를 얻었다.\r\n『왕국 지도』 시리즈를 읽었다.',
+      });
+      expect(
+        editions.find(({ replacesTranslationId }) => replacesTranslationId === prior[0].id)
+      ).toMatchObject({
+        isCanonical: true,
+        translatedText:
+          '제1장\r\n‘별칭’\r\n드디어 ‘예지’를 얻었다.\r\n《왕국 지도》 시리즈를 읽었다.',
+        qualityWarnings: null,
+        qualityRepair: { punctuationCleanup: { sections: ['body'] } },
+      });
       expect(editions.find(({ id }) => id === prior[21].id)).toMatchObject({
         isCanonical: false,
         translatedPreface: '「마녀와 용병」',

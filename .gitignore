@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/v2/node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -20,6 +21,7 @@
 /public/offline-build.js
 /public/offline-reader.js
 /public/offline-reader.css
+/public/v2/
 /.next/
 /out/
 

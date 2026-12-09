@@ -23,8 +23,17 @@ test.describe('read-only live smoke', () => {
     }
 
     await expect(page).toHaveURL(/\/library$/);
+    await expect(page).toHaveTitle('Narou Reader');
     await expect(page.getByRole('navigation').first()).toBeVisible();
     await expect(page.getByRole('link', { name: /MQM/i })).toHaveCount(0);
+
+    const manifest = await page.request.get('/manifest.webmanifest');
+    expect(manifest.ok()).toBe(true);
+    expect(await manifest.json()).toMatchObject({
+      name: 'Narou Reader',
+      short_name: 'Narou',
+      start_url: '/library',
+    });
 
     await page
       .getByRole('link', { name: /작품 열기|Open book/i })

@@ -96,7 +96,7 @@ describe('translation benchmark helpers', () => {
       thresholdChars: 7_500,
       targetChunkChars: 5_500,
     });
-    expect(manifest.pipeline.prompt.descriptor.version).toBe('benchmark-prompt-contract-v11');
+    expect(manifest.pipeline.prompt.descriptor.version).toBe('benchmark-prompt-contract-v12');
     expect(manifest.pipeline.fingerprint).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(JSON.stringify(manifest.pipeline)).not.toContain('일본 웹소설 한국어 번역 가이드라인');
   });

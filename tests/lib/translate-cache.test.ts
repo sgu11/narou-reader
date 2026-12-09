@@ -9,7 +9,11 @@ import {
   translateTexts,
 } from '@/lib/translate-cache';
 import { translateNovelMetadata } from '@/modules/catalog/application/translate-novel-metadata';
+import { getNovelById } from '@/modules/catalog/application/get-novel';
+import { synopsisCacheKey } from '@/modules/catalog/application/novel-synopsis-cache';
+import { translateRankingSynopses } from '@/modules/catalog/application/translate-ranking-synopses';
 import { CpaCompletionHttpError } from '@/modules/translation/infra/cpa-client';
+import { getNovelSummaries } from '@/modules/v2/application/novel-summaries';
 import { createTestDb } from '../helpers/db';
 
 const mocks = vi.hoisted(() => ({ getDb: vi.fn(), complete: vi.fn(), resolveRuntime: vi.fn() }));
@@ -202,6 +206,80 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('ranking title persistence', () 
       expect(mocks.resolveRuntime).toHaveBeenCalledTimes(1);
       expect(await lookupCachedTranslations([title])).toEqual(new Map());
     } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it('deduplicates long ranking synopses and reuses the full translation in novel details', async () => {
+    const fixture = await createTestDb();
+    mocks.getDb.mockReturnValue(fixture.db);
+    const id = randomUUID();
+    const summaryJa = `最初の段落\n\n${'遠い国の物語。'.repeat(200)}\n\n終わり ${id}`;
+    const summaryKo = '첫 단락\n\n머나먼 나라의 이야기.\n\n마지막 단락';
+    const item = {
+      rank: 1,
+      site: 'syosetu' as const,
+      sourceId: id,
+      title: '物語',
+      authorName: '作家',
+      totalEpisodes: 1,
+      isCompleted: true,
+      sourceUrl: 'fixture',
+      novelId: null,
+      summaryJa,
+      summaryKo: null,
+      previousRank: null,
+      rankDelta: null,
+    };
+    mocks.complete.mockResolvedValue({
+      finishReason: 'stop',
+      content: JSON.stringify({ summaryKo }),
+    });
+    try {
+      const translated = [{ sourceId: id, summaryJa, summaryKo }];
+      expect(
+        await Promise.all([translateRankingSynopses([item]), translateRankingSynopses([item])])
+      ).toEqual([translated, translated]);
+      expect(await translateRankingSynopses([item])).toEqual(translated);
+      expect(JSON.parse(mocks.complete.mock.calls[0][0].messages[1].content).synopsis).toBe(
+        summaryJa
+      );
+
+      await fixture.db.insert(novels).values({
+        id,
+        sourceId: id,
+        sourceUrl: 'fixture',
+        titleJa: item.title,
+        titleKo: '이야기',
+        summaryJa,
+      });
+      expect((await getNovelSummaries(id, id))[0].item.synopsisKo).toBe(summaryKo);
+      expect((await getNovelById(id))?.summaryKo).toBe(summaryKo);
+      await translateNovelMetadata(id);
+      expect(
+        await fixture.db
+          .select({ summaryKo: novels.summaryKo })
+          .from(novels)
+          .where(eq(novels.id, id))
+      ).toEqual([{ summaryKo }]);
+
+      const editedSynopsis = '보관한 작품 소개';
+      await fixture.db.update(novels).set({ summaryKo: editedSynopsis }).where(eq(novels.id, id));
+      expect((await getNovelSummaries(id, id))[0].item.synopsisKo).toBe(editedSynopsis);
+      expect((await getNovelById(id))?.summaryKo).toBe(editedSynopsis);
+
+      await fixture.db
+        .update(novels)
+        .set({ summaryJa: summaryJa + '追記', summaryKo: null })
+        .where(eq(novels.id, id));
+      expect((await getNovelSummaries(id, id))[0].item.synopsisKo).toBeNull();
+      expect((await getNovelById(id))?.summaryKo).toBeNull();
+      expect(mocks.complete).toHaveBeenCalledTimes(1);
+    } finally {
+      await fixture.db
+        .delete(titleTranslationCache)
+        .where(eq(titleTranslationCache.titleJa, synopsisCacheKey(summaryJa)));
+      await fixture.db.delete(novels).where(eq(novels.id, id));
       await fixture.cleanup();
     }
   });
